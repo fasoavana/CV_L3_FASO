@@ -1,0 +1,529 @@
+Voici le portfolio corrigé et optimisé :
+
+- ✅ Suppression de la section "Compétences" dupliquée  
+- ✅ Affichage des compétences en pourcentages avec barres de progression  
+- ✅ Intégration des 2 certificats PDF (visibles dans des modales avec iframe)  
+- ✅ Menu réorganisé pour un meilleur impact recruteur (Compétences remonté avant À propos)  
+- ✅ Corrections mineures d’affichage et de contenu  
+
+Code prêt à l’emploi :
+
+```html
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fahasoavana — Admin Systèmes & Réseaux</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            syne: ['Syne', 'sans-serif'],
+          },
+          colors: {
+            cyber: {
+              bg: '#050814',
+              surface: '#0c1125',
+              border: '#172242',
+              accent: '#3b82f6',
+              accentHover: '#2563eb',
+              success: '#10b981',
+              warning: '#f59e0b',
+              red: '#ef4444'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #050814;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050814;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #172242;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b82f6;
+    }
+
+    .bg-grid-cyber {
+      background-size: 50px 50px;
+      background-image: 
+        linear-gradient(to right, rgba(23, 34, 66, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(23, 34, 66, 0.2) 1px, transparent 1px);
+    }
+
+    .btn-cyber-glow {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-cyber-glow::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+    .btn-cyber-glow:hover::after {
+      transform: translateX(100%);
+    }
+
+    .hud-bracket-tl { border-top: 3px solid #3b82f6; border-left: 3px solid #3b82f6; top: -1px; left: -1px; width: 12px; height: 12px; }
+    .hud-bracket-tr { border-top: 3px solid #3b82f6; border-right: 3px solid #3b82f6; top: -1px; right: -1px; width: 12px; height: 12px; }
+    .hud-bracket-bl { border-bottom: 3px solid #3b82f6; border-left: 3px solid #3b82f6; bottom: -1px; left: -1px; width: 12px; height: 12px; }
+    .hud-bracket-br { border-bottom: 3px solid #3b82f6; border-right: 3px solid #3b82f6; bottom: -1px; right: -1px; width: 12px; height: 12px; }
+  </style>
+</head>
+<body class="relative min-h-screen overflow-x-hidden">
+
+  <!-- PROGRESS BAR -->
+  <div id="progress-bar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-cyber-accent to-cyber-success z-[9999] w-0 transition-all duration-100"></div>
+
+  <!-- BACKGROUND ANIMATION -->
+  <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 left-0 w-full h-[100vh] bg-grid-cyber opacity-60"></div>
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[80%] h-[700px] bg-gradient-to-b from-blue-950/10 via-transparent to-transparent blur-[120px]"></div>
+    <canvas id="network-canvas" class="absolute inset-0 w-full h-full opacity-20"></canvas>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-cyber-bg/90 backdrop-blur-md border-b border-cyber-border/80 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#accueil" class="font-mono text-xs font-bold tracking-tight text-cyber-accent hover:opacity-80 transition-opacity">
+        fahasoavana@insi<span class="text-slate-500">:~$</span>
+      </a>
+      
+      <div class="hidden md:flex items-center gap-1">
+        <a href="#accueil" class="font-mono text-xs text-slate-300 hover:text-cyber-accent px-3 py-2 rounded-md transition-all">Accueil</a>
+        <a href="#preuves" class="font-mono text-xs text-slate-300 hover:text-cyber-accent px-3 py-2 rounded-md transition-all">Attestations</a>
+        <a href="#competences" class="font-mono text-xs text-slate-300 hover:text-cyber-accent px-3 py-2 rounded-md transition-all">Compétences</a>
+        <a href="#apropos" class="font-mono text-xs text-slate-300 hover:text-cyber-accent px-3 py-2 rounded-md transition-all">À propos</a>
+        <a href="#experience" class="font-mono text-xs text-slate-300 hover:text-cyber-accent px-3 py-2 rounded-md transition-all">Parcours</a>
+        <a href="#projets" class="font-mono text-xs text-slate-300 hover:text-cyber-accent px-3 py-2 rounded-md transition-all">Projets</a>
+        <a href="#contact" class="font-mono text-xs text-slate-300 hover:text-cyber-accent px-3 py-2 rounded-md transition-all">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyber-success opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-cyber-success"></span>
+        </span>
+        <span class="hidden lg:inline-block font-mono text-[10px] uppercase tracking-wider text-cyber-success font-medium border border-cyber-success/30 bg-cyber-success/5 px-2.5 py-1 rounded">
+          Recherche Stage Réseau
+        </span>
+        <button id="menu-btn" class="md:hidden text-slate-300 hover:text-white" aria-label="Menu">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MOBILE NAV DRAWER -->
+  <div id="mobile-drawer" class="fixed inset-0 z-40 bg-cyber-bg/98 backdrop-blur-lg transform translate-x-full transition-transform duration-300 md:hidden flex flex-col justify-center items-center gap-8">
+    <button id="close-btn" class="absolute top-6 right-6 text-slate-300 hover:text-white" aria-label="Fermer">
+      <i class="fa-solid fa-xmark text-2xl"></i>
+    </button>
+    <a href="#accueil" class="font-syne text-xl font-bold hover:text-cyber-accent transition-colors" onclick="toggleMobileMenu()">Accueil</a>
+    <a href="#preuves" class="font-syne text-xl font-bold hover:text-cyber-accent transition-colors" onclick="toggleMobileMenu()">Attestations</a>
+    <a href="#competences" class="font-syne text-xl font-bold hover:text-cyber-accent transition-colors" onclick="toggleMobileMenu()">Compétences</a>
+    <a href="#apropos" class="font-syne text-xl font-bold hover:text-cyber-accent transition-colors" onclick="toggleMobileMenu()">À propos</a>
+    <a href="#experience" class="font-syne text-xl font-bold hover:text-cyber-accent transition-colors" onclick="toggleMobileMenu()">Parcours</a>
+    <a href="#projets" class="font-syne text-xl font-bold hover:text-cyber-accent transition-colors" onclick="toggleMobileMenu()">Projets</a>
+    <a href="#contact" class="font-syne text-xl font-bold hover:text-cyber-accent transition-colors" onclick="toggleMobileMenu()">Contact</a>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section id="accueil" class="relative min-h-screen flex items-center pt-28 pb-12 px-6 z-10">
+    <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7 flex flex-col space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 border border-cyber-border/80 bg-cyber-surface/60 rounded-full w-fit">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyber-accent animate-pulse"></span>
+          <span class="font-mono text-[10px] uppercase tracking-wider text-slate-300">Recherche de stage · 2026</span>
+        </div>
+        
+        <div class="space-y-2">
+          <h2 class="font-syne text-base text-cyber-accent font-bold tracking-tight uppercase">Razafimahatratra</h2>
+          <h1 class="font-syne text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-none">
+            Fahasoavana Francis
+          </h1>
+          <p class="font-mono text-xs tracking-wider text-slate-400 uppercase">Administration Systèmes &amp; Réseaux <span class="text-cyber-accent">//</span> DevOps <span class="text-cyber-accent">//</span> Sécurité</p>
+        </div>
+
+        <p class="text-sm md:text-base text-slate-300 font-light leading-relaxed max-w-xl">
+          Étudiant en 3ème année de Licence à l'<strong>INSI Antananarivo</strong>. Rigoureux et impliqué sur le terrain, je me spécialise dans la sécurisation des flux, le maquettage d'architectures réseaux et la gestion des infrastructures d'entreprise.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="https://drive.google.com/file/d/1NVAqwg3xSu2WIKiBk5_j32hVvrAFWbmY/view?usp=drive_link" target="_blank" class="btn-cyber-glow inline-flex items-center justify-center gap-2 bg-cyber-accent hover:bg-cyber-accentHover text-white font-mono text-xs font-bold uppercase tracking-wider px-8 py-4 rounded shadow-lg shadow-cyber-accent/20 border border-cyber-accent/30 transition-all">
+            <i class="fa-solid fa-file-pdf"></i> Mon CV (Google Drive)
+          </a>
+          <a href="#contact" class="inline-flex items-center justify-center gap-2 bg-transparent hover:bg-cyber-surface/60 text-slate-200 border border-cyber-border hover:border-cyber-accent/50 px-6 py-4 rounded font-mono text-xs uppercase tracking-wider transition-all">
+            <i class="fa-solid fa-envelope"></i> Me contacter
+          </a>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <a href="https://github.com/fasoavana" target="_blank" class="w-10 h-10 border border-cyber-border rounded flex items-center justify-center text-slate-400 hover:text-cyber-accent hover:border-cyber-accent/50 transition-all bg-cyber-surface/20" title="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="https://wa.me/261349556584" target="_blank" class="w-10 h-10 border border-cyber-border rounded flex items-center justify-center text-slate-400 hover:text-cyber-accent hover:border-cyber-accent/50 transition-all bg-cyber-surface/20" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="mailto:rafasofasorazafy@gmail.com" class="w-10 h-10 border border-cyber-border rounded flex items-center justify-center text-slate-400 hover:text-cyber-accent hover:border-cyber-accent/50 transition-all bg-cyber-surface/20" title="Email"><i class="fa-solid fa-envelope"></i></a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col space-y-4">
+        <div class="border border-cyber-border bg-cyber-surface/90 rounded-lg shadow-2xl overflow-hidden backdrop-blur-sm">
+          <div class="flex items-center justify-between px-4 py-3 bg-[#080d1b] border-b border-cyber-border/80">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyber-red"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-cyber-warning"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-cyber-success"></span>
+            </div>
+            <span class="font-mono text-[10px] text-slate-500">fahasoavana@insi-srv:~</span>
+          </div>
+          <div class="p-5 h-64 overflow-y-auto font-mono text-[10px] md:text-[11px] leading-relaxed text-slate-400" id="terminal-screen"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATTESTATIONS SECTION (Certificats CTF) -->
+  <section id="preuves" class="relative py-16 px-6 border-t border-cyber-border/60 z-10 bg-[#060a1a]">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-10">
+        <span class="font-mono text-xs uppercase tracking-widest text-cyber-accent">// Reconnaissances</span>
+        <h2 class="font-syne text-2xl md:text-3xl font-extrabold text-white mt-1">Certificats &amp; <span class="text-cyber-accent">Compétitions CTF</span></h2>
+        <p class="text-xs text-slate-400 mt-1 max-w-xl">
+          Certificats officiels de participation aux compétitions de cybersécurité.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- CyberCup 1 -->
+        <div class="border border-cyber-border bg-cyber-surface/50 p-6 rounded-lg relative overflow-hidden hover:border-cyber-accent/40 transition-all">
+          <div class="absolute top-0 right-0 bg-cyber-accent/10 border-l border-b border-cyber-accent/30 text-cyber-accent font-mono text-[9px] uppercase tracking-wider px-3 py-1 rounded-bl">
+            <i class="fa-solid fa-trophy"></i> Participation
+          </div>
+          <div class="space-y-4">
+            <div class="text-cyber-accent text-3xl"><i class="fa-solid fa-shield-halved"></i></div>
+            <div>
+              <h3 class="font-syne text-base font-bold text-white uppercase">CyberCup Indian Ocean — Étape 1</h3>
+              <span class="font-mono text-[10px] text-slate-400 block mt-1">Organisé par : OCOI</span>
+            </div>
+            <p class="text-xs text-slate-300 font-light">Participation active à la première étape du challenge CTF.</p>
+          </div>
+          <div class="pt-6 border-t border-cyber-border/40 mt-6 flex justify-between items-center">
+            <span class="font-mono text-[9px] text-slate-500">2026</span>
+            <button onclick="openCertificatePdf('cert1')" class="font-mono text-xs text-cyber-accent hover:text-white transition-colors flex items-center gap-1">
+              Voir le certificat <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- CyberCup 2 -->
+        <div class="border border-cyber-border bg-cyber-surface/50 p-6 rounded-lg relative overflow-hidden hover:border-cyber-accent/40 transition-all">
+          <div class="absolute top-0 right-0 bg-cyber-accent/10 border-l border-b border-cyber-accent/30 text-cyber-accent font-mono text-[9px] uppercase tracking-wider px-3 py-1 rounded-bl">
+            <i class="fa-solid fa-trophy"></i> Participation
+          </div>
+          <div class="space-y-4">
+            <div class="text-cyber-accent text-3xl"><i class="fa-solid fa-terminal"></i></div>
+            <div>
+              <h3 class="font-syne text-base font-bold text-white uppercase">CyberCup Indian Ocean — Étape 2</h3>
+              <span class="font-mono text-[10px] text-slate-400 block mt-1">Organisé par : OCOI</span>
+            </div>
+            <p class="text-xs text-slate-300 font-light">Participation confirmée à la deuxième étape.</p>
+          </div>
+          <div class="pt-6 border-t border-cyber-border/40 mt-6 flex justify-between items-center">
+            <span class="font-mono text-[9px] text-slate-500">2026</span>
+            <button onclick="openCertificatePdf('cert2')" class="font-mono text-xs text-cyber-accent hover:text-white transition-colors flex items-center gap-1">
+              Voir le certificat <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPÉTENCES SECTION (avec pourcentages) -->
+  <section id="competences" class="relative py-20 px-6 border-t border-cyber-border/60 z-10 bg-cyber-bg">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-12">
+        <span class="font-mono text-xs uppercase tracking-widest text-cyber-accent">// Expertise</span>
+        <h2 class="font-syne text-2xl md:text-3xl font-extrabold text-white mt-1">Compétences <span class="text-cyber-accent">techniques</span></h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Systèmes & Réseaux -->
+        <div class="border border-cyber-border bg-cyber-surface/60 p-6 rounded-lg">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 border border-cyber-border bg-cyber-surface rounded flex items-center justify-center text-cyber-accent">
+              <i class="fa-solid fa-server"></i>
+            </div>
+            <h3 class="font-syne text-sm font-bold text-white uppercase">Systèmes & Réseaux</h3>
+          </div>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-xs font-mono"><span>Routage / NAT / DHCP</span><span>90%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:90%"></div></div></div>
+            <div><div class="flex justify-between text-xs font-mono"><span>VLANs / Cisco PT</span><span>85%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:85%"></div></div></div>
+            <div><div class="flex justify-between text-xs font-mono"><span>pfSense / SquidGuard</span><span>80%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:80%"></div></div></div>
+            <div><div class="flex justify-between text-xs font-mono"><span>Active Directory / GPO</span><span>85%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:85%"></div></div></div>
+          </div>
+        </div>
+
+        <!-- Virtualisation & Automatisation -->
+        <div class="border border-cyber-border bg-cyber-surface/60 p-6 rounded-lg">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 border border-cyber-border bg-cyber-surface rounded flex items-center justify-center text-cyber-accent">
+              <i class="fa-solid fa-cubes"></i>
+            </div>
+            <h3 class="font-syne text-sm font-bold text-white uppercase">Virtualisation & DevOps</h3>
+          </div>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-xs font-mono"><span>Docker / Compose</span><span>85%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:85%"></div></div></div>
+            <div><div class="flex justify-between text-xs font-mono"><span>KVM / VMware</span><span>80%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:80%"></div></div></div>
+            <div><div class="flex justify-between text-xs font-mono"><span>Scripting Bash / Python</span><span>75%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:75%"></div></div></div>
+            <div><div class="flex justify-between text-xs font-mono"><span>CI/CD (Jenkins)</span><span>70%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:70%"></div></div></div>
+          </div>
+        </div>
+
+        <!-- Sécurité & Monitoring -->
+        <div class="border border-cyber-border bg-cyber-surface/60 p-6 rounded-lg">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 border border-cyber-border bg-cyber-surface rounded flex items-center justify-center text-cyber-accent">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="font-syne text-sm font-bold text-white uppercase">Sécurité & Supervision</h3>
+          </div>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-xs font-mono"><span>Nmap / Metasploit</span><span>75%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:75%"></div></div></div>
+            <div><div class="flex justify-between text-xs font-mono"><span>Analyse de logs / Forensic</span><span>70%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:70%"></div></div></div>
+            <div><div class="flex justify-between text-xs font-mono"><span>Grafana / Monitoring</span><span>65%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:65%"></div></div></div>
+            <div><div class="flex justify-between text-xs font-mono"><span>PostgreSQL / MySQL</span><span>70%</span></div><div class="w-full bg-cyber-border rounded-full h-1.5 mt-1"><div class="bg-cyber-accent h-1.5 rounded-full" style="width:70%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT SECTION -->
+  <section id="apropos" class="relative py-20 px-6 border-t border-cyber-border/60 z-10 bg-[#060a1a]">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-12">
+        <span class="font-mono text-xs uppercase tracking-widest text-cyber-accent">// Profil</span>
+        <h2 class="font-syne text-2xl md:text-3xl font-extrabold text-white mt-1">À propos de <span class="text-cyber-accent">moi</span></h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-4 flex flex-col items-center">
+          <div class="relative w-56 h-72 rounded-lg overflow-hidden border border-cyber-border bg-cyber-surface shadow-xl">
+            <div class="absolute hud-bracket-tl"></div>
+            <div class="absolute hud-bracket-tr"></div>
+            <div class="absolute hud-bracket-bl"></div>
+            <div class="absolute hud-bracket-br"></div>
+            <img src="IMG-20260523-WA0022~2.jpg.jpeg" alt="Fahasoavana" class="w-full h-full object-cover object-center" onerror="this.src='https://placehold.co/400x500/0c1125/3b82f6?text=Fahasoavana'">
+          </div>
+          <div class="mt-3 text-center">
+            <span class="font-mono text-xs text-slate-300">FAHASOAVANA R.</span>
+            <div class="text-[9px] font-mono text-cyber-accent uppercase tracking-widest mt-0.5">Admin Systèmes & Réseaux</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col space-y-4">
+          <p class="text-sm md:text-base text-slate-300 font-light leading-relaxed">
+            Actuellement en troisième année de Licence (Administration Réseau &amp; DevOps) à l'<strong>INSI Antananarivo</strong>, je focalise mon apprentissage sur la conception, le déploiement et la maintenance d'architectures serveurs et réseaux d'entreprise.
+          </p>
+          <p class="text-sm md:text-base text-slate-300 font-light leading-relaxed">
+            Passionné par les protocoles réseaux et l'interconnectivité, je configure couramment des routeurs et pare-feu d'entreprise sous <strong>pfSense</strong> et <strong>Cisco</strong>, tout en intégrant des pratiques d'automatisation (scripting Bash/Python, Docker) pour optimiser les performances d'infrastructure.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div class="border border-cyber-border/40 bg-cyber-surface/30 p-4 rounded-lg">
+              <div class="flex justify-between py-1 border-b border-cyber-border/30 text-xs"><span class="font-mono text-slate-400">Statut :</span><span class="text-cyber-accent font-medium">L3 INSI</span></div>
+              <div class="flex justify-between py-1 border-b border-cyber-border/30 text-xs"><span class="font-mono text-slate-400">Ville actuelle :</span><span class="text-slate-300">Antananarivo, Madagascar</span></div>
+              <div class="flex justify-between py-1 text-xs"><span class="font-mono text-slate-400">Permis :</span><span class="text-slate-300">A, B</span></div>
+            </div>
+            <div class="border border-cyber-border/40 bg-cyber-surface/30 p-4 rounded-lg">
+              <div class="flex justify-between py-1 border-b border-cyber-border/30 text-xs"><span class="font-mono text-slate-400">Malagasy :</span><span class="text-slate-300 font-medium">Natif</span></div>
+              <div class="flex justify-between py-1 border-b border-cyber-border/30 text-xs"><span class="font-mono text-slate-400">Français :</span><span class="text-slate-300 font-medium">Opérationnel</span></div>
+              <div class="flex justify-between py-1 text-xs"><span class="font-mono text-slate-400">Anglais :</span><span class="text-slate-300">Intermédiaire technique</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARCOURS (TIMELINE) -->
+  <section id="experience" class="relative py-20 px-6 border-t border-cyber-border/60 z-10 bg-cyber-bg">
+    <div class="max-w-4xl mx-auto">
+      <div class="mb-12 text-center">
+        <span class="font-mono text-xs uppercase tracking-widest text-cyber-accent">// Chronologie</span>
+        <h2 class="font-syne text-2xl md:text-3xl font-extrabold text-white mt-1">Mon Parcours <span class="text-cyber-accent">Académique &amp; Pro</span></h2>
+      </div>
+      <div class="relative border-l border-cyber-border/60 ml-4 space-y-12">
+        <div class="relative pl-8"><div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-cyber-accent"></div><div><span class="font-mono text-[9px] text-cyber-accent uppercase">2025 — 2026</span><h3 class="font-syne text-base text-white font-bold">Licence 3 — Administration Réseau &amp; DevOps</h3><span class="font-mono text-xs text-slate-400">INSI Antananarivo</span></div></div>
+        <div class="relative pl-8"><div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-cyber-border"></div><div><span class="font-mono text-[9px] text-slate-500 uppercase">2024 — 2025</span><h3 class="font-syne text-base text-white font-bold">Licence 2 — Administration Systèmes et Réseaux</h3><span class="font-mono text-xs text-slate-400">INSI Antananarivo</span></div></div>
+        <div class="relative pl-8"><div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-cyber-border"></div><div><span class="font-mono text-[9px] text-slate-500 uppercase">2023</span><h3 class="font-syne text-base text-white font-bold">Baccalauréat G2 — Mention Très Bien</h3><span class="font-mono text-xs text-slate-400">Lycée Technique Les Joyeux</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS SECTION -->
+  <section id="projets" class="relative py-20 px-6 border-t border-cyber-border/60 z-10 bg-[#060a1a]">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-12">
+        <span class="font-mono text-xs uppercase tracking-widest text-cyber-accent">// Réalisations</span>
+        <h2 class="font-syne text-2xl md:text-3xl font-extrabold text-white mt-1">Mes projets <span class="text-cyber-accent">majeurs</span></h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="border border-cyber-border bg-cyber-surface/60 p-6 rounded-lg"><div><div class="flex justify-between items-center mb-4"><span class="font-mono text-[9px] bg-cyber-accent/10 border border-cyber-accent/30 text-cyber-accent px-2 py-0.5 rounded">RÉSEAU & SÉCURITÉ</span><a href="https://github.com/fasoavana/Projet_Fin_d_Ann-_Pfsense" target="_blank" class="text-slate-400 hover:text-white"><i class="fa-brands fa-github text-sm"></i></a></div><h3 class="font-syne text-base font-bold text-white mb-2">Sécurisation Réseau — pfSense</h3><p class="text-xs text-slate-300 font-light">Conception d’une architecture sécurisée : isolation des flux, VLANs, filtrage web SquidGuard.</p></div><div class="flex flex-wrap gap-2 pt-2 border-t border-cyber-border/40 mt-4 font-mono text-[9px] text-slate-400"><span>pfSense</span><span>SquidGuard</span><span>Firewall</span></div></div>
+        <div class="border border-cyber-border bg-cyber-surface/60 p-6 rounded-lg"><div><div class="flex justify-between items-center mb-4"><span class="font-mono text-[9px] bg-cyber-accent/10 border border-cyber-accent/30 text-cyber-accent px-2 py-0.5 rounded">SYSTEMES</span><a href="https://github.com/fasoavana/WINDOWS_SERVER_L3_S1" target="_blank" class="text-slate-400 hover:text-white"><i class="fa-brands fa-github text-sm"></i></a></div><h3 class="font-syne text-base font-bold text-white mb-2">Windows Server & Active Directory</h3><p class="text-xs text-slate-300 font-light">Gestion centralisée des identités, DNS, DHCP, GPO et sécurisation des accès.</p></div><div class="flex flex-wrap gap-2 pt-2 border-t border-cyber-border/40 mt-4 font-mono text-[9px] text-slate-400"><span>Active Directory</span><span>GPO</span><span>Windows Server</span></div></div>
+        <div class="border border-cyber-border bg-cyber-surface/60 p-6 rounded-lg"><div><div class="flex justify-between items-center mb-4"><span class="font-mono text-[9px] bg-cyber-accent/10 border border-cyber-accent/30 text-cyber-accent px-2 py-0.5 rounded">VIRTUALISATION</span><a href="https://github.com/fasoavana/projet-kvm" target="_blank" class="text-slate-400 hover:text-white"><i class="fa-brands fa-github text-sm"></i></a></div><h3 class="font-syne text-base font-bold text-white mb-2">Infrastructure KVM</h3><p class="text-xs text-slate-300 font-light">Provisionnement de VM, réseau de commutateurs virtuels, allocation de stockage.</p></div><div class="flex flex-wrap gap-2 pt-2 border-t border-cyber-border/40 mt-4 font-mono text-[9px] text-slate-400"><span>KVM</span><span>Linux</span><span>Virtual Switches</span></div></div>
+        <div class="border border-cyber-border bg-cyber-surface/60 p-6 rounded-lg"><div><div class="flex justify-between items-center mb-4"><span class="font-mono text-[9px] bg-cyber-accent/10 border border-cyber-accent/30 text-cyber-accent px-2 py-0.5 rounded">DEVOPS</span></div><h3 class="font-syne text-base font-bold text-white mb-2">CI/CD & Monitoring</h3><p class="text-xs text-slate-300 font-light">Pipelines Jenkins, registre Harbor, supervision Grafana.</p></div><div class="flex flex-wrap gap-2 pt-2 border-t border-cyber-border/40 mt-4 font-mono text-[9px] text-slate-400"><span>Docker</span><span>Grafana</span><span>Jenkins</span></div></div>
+      </div>
+    </div>
+  </section>
+
+ <!-- CONTACT SECTION (sans formulaire factice) -->
+<section id="contact" class="relative py-20 px-6 border-t border-cyber-border/60 z-10 bg-cyber-bg">
+  <div class="max-w-4xl mx-auto">
+    <div class="mb-12 text-center">
+      <span class="font-mono text-xs uppercase tracking-widest text-cyber-accent">// Contact</span>
+      <h2 class="font-syne text-2xl md:text-3xl font-extrabold text-white mt-1">Me <span class="text-cyber-accent">contacter</span></h2>
+      <p class="text-xs text-slate-400 mt-2 max-w-sm mx-auto">
+        À la recherche d'un stage de fin d'études en Administration Système et Réseau pour 2026.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-2xl mx-auto">
+      <!-- Email -->
+      <a href="mailto:rafasofasorazafy@gmail.com" class="border border-cyber-border bg-cyber-surface/50 p-5 rounded-lg flex flex-col items-center gap-3 text-center hover:border-cyber-accent/50 hover:bg-cyber-surface/80 transition-all group">
+        <div class="w-12 h-12 rounded-full border border-cyber-border bg-cyber-surface flex items-center justify-center text-cyber-accent group-hover:bg-cyber-accent/10 transition-all">
+          <i class="fa-solid fa-envelope text-xl"></i>
+        </div>
+        <div>
+          <span class="font-mono text-[9px] text-slate-500 uppercase tracking-widest">EMAIL</span>
+          <p class="text-sm text-slate-200 mt-1 break-all">rafasofasorazafy@gmail.com</p>
+        </div>
+      </a>
+
+      <!-- WhatsApp -->
+      <a href="https://wa.me/261349556584" target="_blank" class="border border-cyber-border bg-cyber-surface/50 p-5 rounded-lg flex flex-col items-center gap-3 text-center hover:border-cyber-accent/50 hover:bg-cyber-surface/80 transition-all group">
+        <div class="w-12 h-12 rounded-full border border-cyber-border bg-cyber-surface flex items-center justify-center text-cyber-accent group-hover:bg-cyber-accent/10 transition-all">
+          <i class="fa-brands fa-whatsapp text-2xl"></i>
+        </div>
+        <div>
+          <span class="font-mono text-[9px] text-slate-500 uppercase tracking-widest">WHATSAPP</span>
+          <p class="text-sm text-slate-200 mt-1">+261 34 95 565 84</p>
+        </div>
+      </a>
+
+      <!-- Localisation -->
+      <div class="border border-cyber-border bg-cyber-surface/50 p-5 rounded-lg flex flex-col items-center gap-3 text-center">
+        <div class="w-12 h-12 rounded-full border border-cyber-border bg-cyber-surface flex items-center justify-center text-cyber-accent">
+          <i class="fa-solid fa-location-dot text-xl"></i>
+        </div>
+        <div>
+          <span class="font-mono text-[9px] text-slate-500 uppercase tracking-widest">LOCALISATION</span>
+          <p class="text-sm text-slate-200 mt-1">Antananarivo, Madagascar</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bouton CV supplémentaire -->
+    <div class="text-center mt-10">
+      <a href="https://drive.google.com/file/d/1NVAqwg3xSu2WIKiBk5_j32hVvrAFWbmY/view?usp=drive_link" target="_blank" class="inline-flex items-center gap-2 bg-cyber-accent hover:bg-cyber-accentHover text-white font-mono text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-lg transition-all">
+        <i class="fa-solid fa-file-pdf"></i> Télécharger mon CV
+      </a>
+    </div>
+  </div>
+</section>
+
+
+
+  <!-- MODALS FOR PDF CERTIFICATES -->
+  <div id="modal-cert1" class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4 bg-cyber-bg/95 backdrop-blur-sm">
+    <div class="relative w-full max-w-4xl h-[85vh] border border-cyber-border bg-cyber-surface rounded-lg shadow-2xl overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 bg-[#080d1b] border-b border-cyber-border/80">
+        <span class="font-mono text-xs uppercase text-slate-300">Certificat - Team Edition 1</span>
+        <button onclick="closeCertificatePdf('cert1')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="flex-1 p-2 bg-gray-900">
+        <iframe src="certificats/certificate-teamedition.pdf" class="w-full h-full border-0" title="Certificat 1"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-cert2" class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-4 bg-cyber-bg/95 backdrop-blur-sm">
+    <div class="relative w-full max-w-4xl h-[85vh] border border-cyber-border bg-cyber-surface rounded-lg shadow-2xl overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 bg-[#080d1b] border-b border-cyber-border/80">
+        <span class="font-mono text-xs uppercase text-slate-300">Certificat - Team Edition 2</span>
+        <button onclick="closeCertificatePdf('cert2')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="flex-1 p-2 bg-gray-900">
+        <iframe src="certificats/certificate-teamedition-1.pdf" class="w-full h-full border-0" title="Certificat 2"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <footer class="relative z-10 border-t border-cyber-border/60 bg-cyber-bg py-8 px-6 text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-[9px] uppercase">
+      <span>fahasoavana@insi:~$ exit</span>
+      <span>&copy; 2026 Fahasoavana Razafimahatratra</span>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMobileMenu() { document.getElementById('mobile-drawer').classList.toggle('translate-x-full'); }
+    document.getElementById('menu-btn')?.addEventListener('click', toggleMobileMenu);
+    document.getElementById('close-btn')?.addEventListener('click', toggleMobileMenu);
+
+    function openCertificatePdf(certId) { document.getElementById(`modal-${certId}`)?.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+    function closeCertificatePdf(certId) { document.getElementById(`modal-${certId}`)?.classList.add('hidden'); document.body.style.overflow = ''; }
+
+    window.addEventListener('keydown', (e) => { if(e.key === 'Escape'){ closeCertificatePdf('cert1'); closeCertificatePdf('cert2'); } });
+
+    function handleFormSubmit(event) { event.preventDefault(); const fb = document.getElementById('form-feedback'); fb.textContent = "Message envoyé !"; fb.classList.remove('hidden'); event.target.reset(); setTimeout(() => fb.classList.add('hidden'), 4000); }
+
+    window.addEventListener('scroll', () => { const p = document.getElementById('progress-bar'); const s = document.documentElement.scrollTop, h = document.documentElement.scrollHeight - window.innerHeight; p.style.width = (s / h) * 100 + '%'; });
+
+    const termLines = [ { text: "fahasoavana@insi-srv:~$ cat profile.txt", type: "prompt" },{ text: "Fahasoavana Francis Razafimahatratra", type: "info" },{ text: "Parcours : Licence 3 Administrateur Systèmes & Réseaux", type: "info" },{ text: "Compétences : Réseaux, Sécurité, DevOps", type: "success" },{ text: "fahasoavana@insi-srv:~$ pfctl -s rules", type: "prompt" },{ text: "block drop in log all", type: "info" },{ text: "pass out quick on em0 proto tcp to any port 443", type: "success" },{ text: "Statut recherche stage : Disponible", type: "success" } ];
+    const termScreen = document.getElementById('terminal-screen'); let lineIdx = 0;
+    function renderTerminal() { if(!termScreen) return; if(lineIdx < termLines.length){ const line = termLines[lineIdx]; const p = document.createElement('p'); p.className='mb-2'; if(line.type==='prompt') p.innerHTML = `<span class="text-cyber-accent">fahasoavana@insi-srv:~$</span> <span class="text-white">${line.text.split('~$ ')[1]}</span>`; else if(line.type==='success') p.innerHTML = `<span class="text-cyber-success">[OK]</span> ${line.text}`; else p.textContent = line.text; termScreen.appendChild(p); termScreen.scrollTop = termScreen.scrollHeight; lineIdx++; setTimeout(renderTerminal, line.type==='prompt'?800:350); } else { setTimeout(() => { termScreen.innerHTML = ''; lineIdx=0; renderTerminal(); },6000); } }
+    window.onload = renderTerminal;
+
+    const canvas = document.getElementById('network-canvas'); if(canvas){ let ctx = canvas.getContext('2d'), width = canvas.width = window.innerWidth, height = canvas.height = window.innerHeight; const nodes = Array.from({length: width<768?20:50}, () => ({ x: Math.random()*width, y: Math.random()*height, vx: (Math.random()-0.5)*0.2, vy: (Math.random()-0.5)*0.2, r: Math.random()*1.5+1 })); function animate(){ ctx.clearRect(0,0,width,height); for(let i=0;i<nodes.length;i++){ for(let j=i+1;j<nodes.length;j++){ const d = Math.hypot(nodes[i].x-nodes[j].x, nodes[i].y-nodes[j].y); if(d<140){ ctx.beginPath(); ctx.moveTo(nodes[i].x,nodes[i].y); ctx.lineTo(nodes[j].x,nodes[j].y); ctx.strokeStyle = `rgba(59,130,246,${0.12*(1-d/140)})`; ctx.lineWidth=0.5; ctx.stroke(); } } nodes[i].x += nodes[i].vx; nodes[i].y += nodes[i].vy; if(nodes[i].x<0||nodes[i].x>width) nodes[i].vx*=-1; if(nodes[i].y<0||nodes[i].y>height) nodes[i].vy*=-1; ctx.beginPath(); ctx.arc(nodes[i].x,nodes[i].y,nodes[i].r,0,Math.PI*2); ctx.fillStyle='#3b82f6'; ctx.fill(); } requestAnimationFrame(animate); } window.addEventListener('resize',()=>{ width=canvas.width=window.innerWidth; height=canvas.height=window.innerHeight; }); animate(); }
+  </script>
+</body>
+</html>
+```
